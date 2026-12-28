@@ -1,0 +1,46 @@
+'use client'
+import {useEffect,useRef,useState} from 'react'
+import {TR,AUDIO as AU,load,save,toggleTheme} from '../../../lib/site'
+const RECITERS=[['Alafasy_128kbps','Mishary Alafasy'],['Husary_128kbps','Mahmoud Al-Husary'],['Abdurrahmaan_As-Sudais_192kbps','Abdurrahman As-Sudais']]
+const DEF={size:2,ar:true,tr:true,tf:true,flow:false}
+const pad=(n:number)=>String(n).padStart(3,'0')
+export default function Reader({c,ayahs}:{c:any,ayahs:any[]}){
+ const [marks,setM]=useState<string[]>([]),[play,setP]=useState(0),[rate,setR]=useState(1),[rep,setRep]=useState(false),au=useRef<HTMLAudioElement>(null)
+ const [pf,setPf]=useState(DEF),[who,setWho]=useState(RECITERS[0][0]),[all,setAll]=useState(false),[msg,setMsg]=useState('')
+ const pref=(x:Partial<typeof DEF>)=>{const n={...pf,...x};setPf(n);save('prefs',n);document.documentElement.style.setProperty('--size',n.size+'rem')}
+ useEffect(()=>{setPf({...DEF,...load('prefs',{})});setM(load('marks',[]));setWho(load('reciter',RECITERS[0][0]))
+  save('recent',[c.n,...load('recent',[]).filter((x:number)=>x!==c.n)].slice(0,6))
+  const read=new Set(load('read',[]))
+  const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const r=`${c.n}:${e.target.id.slice(1)}`;read.add(r);save('last',r);save('read',[...read])}}),{rootMargin:'-30% 0px -60% 0px'})
+  document.querySelectorAll('article').forEach(a=>o.observe(a));return()=>o.disconnect()},[c.n])
+ useEffect(()=>{const a=au.current;if(a&&play){setMsg('Loading audio…');a.src=`https://everyayah.com/data/${who}/${pad(c.n)}${pad(play)}.mp3`;a.playbackRate=rate;a.play().catch(()=>setMsg('Press play to start.'));document.getElementById('a'+play)?.scrollIntoView({block:'center'})}},[play,who])
+ useEffect(()=>{if(au.current)au.current.playbackRate=rate},[rate])
+ const ended=()=>{if(rep)au.current!.play();else setP(play<c.count?play+1:all?1:0)}
+ const mark=(r:string)=>{const m=marks.includes(r)?marks.filter(x=>x!==r):[...marks,r];setM(m);localStorage.marks=JSON.stringify(m)}
+ const text=(v:any)=>`${v.ar}\n${TR?v.en+' (Pickthall)\n':''}Quran ${c.n}:${v.a} (Tanzil.net)`
+ const t=(k:'ar'|'tr'|'tf'|'flow',l:string)=><button aria-pressed={pf[k]} onClick={()=>pref({[k]:!pf[k]})}>{l}</button>
+ return <div className="grid gap-4">
+  <div className="hero text-center"><h1>{c.name}</h1><p lang="ar" className="ar !text-center">{c.ar}</p><p className="mute">Surah {c.n}, {c.count} ayahs</p></div>
+  <div className="box row !p-2 sm:sticky top-0 z-10" role="toolbar" aria-label="Reading controls">
+   <button aria-label="Smaller Arabic text" disabled={pf.size<=1.5} onClick={()=>pref({size:pf.size-.25})}>A−</button><button onClick={()=>pref({size:2})} aria-label="Reset text size">{Math.round(pf.size*50)}%</button><button aria-label="Larger Arabic text" disabled={pf.size>=4} onClick={()=>pref({size:pf.size+.25})}>A+</button>
+   {TR&&<>{t('ar','Arabic')}{t('tr','Translation')}{t('tf','Tafseer')}</>}{t('flow','Continuous')}
+   <button onClick={()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}>Fullscreen</button><button onClick={toggleTheme}>Theme</button>
+   <select aria-label="Go to ayah" value="" onChange={e=>document.getElementById('a'+e.target.value)?.scrollIntoView()}><option value="">Ayah…</option>{ayahs.map(v=><option key={v.a}>{v.a}</option>)}</select></div>
+  {AU&&<div className="box row sticky bottom-2 z-10 order-last">
+   <button className="primary" onClick={()=>{if(!play)setP(1);else au.current!.paused?au.current!.play():au.current!.pause()}}>Play / pause</button>
+   <button disabled={play<2} onClick={()=>setP(play-1)}>Previous</button><button disabled={!play||play>=c.count} onClick={()=>setP(play+1)}>Next</button>
+   <audio ref={au} controls className="w-full" onEnded={ended} onPlaying={()=>setMsg('')} onWaiting={()=>setMsg('Loading audio…')} onError={()=>play&&setMsg('Audio failed to load. Check your connection or try another reciter.')}/>
+   <details className="w-full"><summary>Reciter, speed and repeat</summary><div className="row mt-2"><select aria-label="Reciter" value={who} onChange={e=>{setWho(e.target.value);save('reciter',e.target.value)}}>{RECITERS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
+   <select aria-label="Speed" value={rate} onChange={e=>setR(+e.target.value)}>{[.75,1,1.25,1.5].map(x=><option key={x} value={x}>{x}×</option>)}</select>
+   <button aria-pressed={rep} onClick={()=>setRep(!rep)}>Repeat ayah</button><button aria-pressed={all} onClick={()=>setAll(!all)}>Repeat surah</button></div></details>
+   <span className="mute" role="status">{play?`${c.name} ${c.n}:${play}. `:''}{msg}</span></div>}
+  <div className={`${pf.flow?'flow box':'grid gap-3'} ${pf.ar?'':'noar'} ${pf.tr?'':'notr'} ${pf.tf?'':'notf'}`}>
+  {ayahs.map(v=>{const r=`${c.n}:${v.a}`;return <article id={`a${v.a}`} key={r} className="box scroll-mt-40">
+   <p className="ar" dir="rtl" lang="ar">{v.ar}</p>
+   {TR&&<><p className="ur tr" dir="rtl" lang="ur">{v.ur}</p><p className="tr">{v.en}</p><details><summary>Tafseer al-Muyassar (Arabic)</summary><p dir="rtl" lang="ar">{v.tf}</p><small>King Fahd Quran Complex, via Tanzil. Urdu: Jalandhry. English: Pickthall.</small></details></>}
+   <div className="flex flex-wrap gap-2 mt-3 text-sm items-center"><span>{r}, Juz {v.j}, page {v.p}</span>
+    <button onClick={()=>mark(r)} aria-pressed={marks.includes(r)}>{marks.includes(r)?'Saved':'Save'}</button>
+    <button onClick={()=>navigator.clipboard.writeText(text(v))}>Copy</button>
+    <button onClick={()=>navigator.share?navigator.share({text:text(v)}):navigator.clipboard.writeText(text(v))}>Share</button>
+    {AU&&<button onClick={()=>setP(v.a)}>Play</button>}</div></article>})}</div>
+  <nav className="flex justify-between">{c.n>1?<a className="btn" href={`/surah/${c.n-1}`}>Previous surah</a>:<span/>}{c.n<114&&<a className="btn" href={`/surah/${c.n+1}`}>Next surah</a>}</nav></div>}
