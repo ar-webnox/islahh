@@ -1,0 +1,2 @@
+# Keep the Quran source byte-exact so its SHA-256 check is reliable
+vendor/quran-uthmani.txt -text
