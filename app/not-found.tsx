@@ -1,0 +1,1 @@
+export default function N(){return <div className="hero text-center py-20"><h1>Page not found</h1><p className="opacity-80 my-4">This address does not match a page or surah.</p><a className="btn primary" href="/quran">Browse the surahs</a></div>}

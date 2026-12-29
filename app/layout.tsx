@@ -1,4 +1,5 @@
-import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/fraunces'
 import '@fontsource/amiri-quran'
 import '@fontsource/noto-nastaliq-urdu'
 import './globals.css'
