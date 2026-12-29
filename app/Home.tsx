@@ -2,10 +2,10 @@
 import {useEffect,useState} from 'react'
 import {SITE,load} from '../lib/site'
 import Progress from './Progress'
-export default function Home({s,juz}:{s:any[],juz:Record<string,string>}){
- const [u,setU]=useState<any>({read:[],marks:[],recent:[]}),[day,setDay]=useState<any>()
+export default function Home({s,juz,pool}:{pool:any[],s:any[],juz:Record<string,string>}){
+ const [u,setU]=useState<any>({read:[],marks:[],recent:[]}),[day,setDay]=useState<any>(pool[0])
  useEffect(()=>{setU({last:load('last',null),read:load('read',[]),marks:load('marks',[]),recent:load('recent',[])})
-  fetch('/search.json').then(r=>r.json()).then(a=>setDay(a[Math.floor(Date.now()/864e5)%a.length])).catch(()=>setDay(null))},[])
+  setDay(pool[Math.floor(Date.now()/864e5)%pool.length])},[])
  const card=(n:number)=>{const c=s[n-1];return <a key={n} className="box row !flex-nowrap" href={`/surah/${n}`}><span className="num">{n}</span><span className="flex-1">{c.name}<br/><span className="mute">{c.count} ayahs</span></span><span lang="ar" className="text-xl">{c.ar}</span></a>}
  const last=u.last?.split(':')
  const pct=u.read.length/62.36,head=(t:string,h?:string)=><div className="row justify-between"><h2>{t}</h2>{h&&<a className="mute underline mb-3" href={h}>View all</a>}</div>
@@ -16,7 +16,7 @@ export default function Home({s,juz}:{s:any[],juz:Record<string,string>}){
   <section className="box xl:col-span-4 flex flex-col justify-center items-center text-center gap-3"><h2>Reading progress</h2>
    <div className="grid place-items-center size-40 rounded-full" style={{background:`conic-gradient(var(--accent) ${pct}%,var(--soft) 0)`}} role="img" aria-label={`${pct.toFixed(1)} percent viewed`}><div className="grid place-items-center size-32 rounded-full" style={{background:'var(--card)'}}><b className="text-3xl">{pct.toFixed(1)}%</b></div></div>
    <p className="mute">{u.read.length} of 6236 ayahs viewed, {u.marks.length} saved</p></section>
-  <section className="box xl:col-span-8 flex flex-col"><p className="eyebrow">Ayah of the day</p>{day?<><p className="ar my-auto py-4" dir="rtl" lang="ar">{day[2]}</p>{day[3]&&<p className="max-w-3xl">{day[3]} <span className="mute">(Pickthall)</span></p>}<a className="btn mt-4 self-start" href={`/surah/${day[0]}#a${day[1]}`}>{s[day[0]-1].name} {day[0]}:{day[1]}</a></>:<p className="mute py-8">{day===null?'Could not load. Check your connection and reload.':'Loading…'}</p>}</section>
+  <section className="box xl:col-span-8 flex flex-col"><p className="eyebrow">Ayah of the day</p><p className="ar my-auto py-4" dir="rtl" lang="ar">{day[2]}</p>{day[3]&&<p className="max-w-3xl">{day[3]} <span className="mute">(Pickthall)</span></p>}<a className="btn mt-4 self-start" href={`/surah/${day[0]}#a${day[1]}`}>{s[day[0]-1].name} {day[0]}:{day[1]}{day[3]?', with Tafseer':''}</a></section>
   <section className="box xl:col-span-4"><h2>Jump to a Juz</h2><div className="grid grid-cols-5 sm:grid-cols-10 xl:grid-cols-5 gap-2">{Object.entries(juz).map(([n,h])=><a className="btn !px-0" key={n} href={h} aria-label={`Juz ${n}`}>{n}</a>)}</div></section>
   <Progress/>
   {u.recent.length>0&&<section className="xl:col-span-12 mt-4">{head('Recently read','/saved')}<div className="cards">{u.recent.map(card)}</div></section>}

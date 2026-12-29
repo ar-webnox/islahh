@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react'
 import {load,save} from '../../lib/site'
 import Backup from './Backup'
+import {setStatus} from '../../lib/hifz'
 const TABS=['Bookmarks','Notes','Highlights','Memorized']
 export default function P(){const [d,setD]=useState<any>(),[tab,setTab]=useState(0),[q,setQ]=useState(''),[folder,setF]=useState(''),[text,setText]=useState<Record<string,string>>({}),[done,setDone]=useState('')
  useEffect(()=>{setD(Object.fromEntries([['marks',[]],['memo',[]],['recent',[]],['notes',{}],['hl',{}],['folders',{}]].map(([k,v])=>[k,load(k as string,v)])))
@@ -9,7 +10,7 @@ export default function P(){const [d,setD]=useState<any>(),[tab,setTab]=useState
  const go=(r:string)=>`/surah/${r.replace(':','#a')}`
  const refs:string[]=d?[d.marks,Object.keys(d.notes),Object.keys(d.hl),d.memo][tab]:[]
  const shown=refs.filter(r=>(!folder||d.folders[r]===folder)&&`${r} ${d.notes[r]||''} ${text[r]||''}`.toLowerCase().includes(q.toLowerCase()))
- const remove=(r:string)=>{const k=['marks','notes','hl','memo'][tab],v=Array.isArray(d[k])?d[k].filter((x:string)=>x!==r):Object.fromEntries(Object.entries(d[k]).filter(([x])=>x!==r));save(k,v);setD({...d,[k]:v})}
+ const remove=(r:string)=>{const k=['marks','notes','hl','memo'][tab],v=Array.isArray(d[k])?d[k].filter((x:string)=>x!==r):Object.fromEntries(Object.entries(d[k]).filter(([x])=>x!==r));if(tab===3)setStatus(r,'');else save(k,v);setD({...d,[k]:v})}
  return <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] items-start">
   <div className="grid gap-3 min-w-0"><h1>My library</h1>
    <div className="row">{TABS.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>setTab(i)}>{t}</button>)}</div>
