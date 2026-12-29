@@ -19,14 +19,15 @@ export default function Reader({c,ayahs}:{c:any,ayahs:any[]}){
  const mark=(r:string)=>{const m=marks.includes(r)?marks.filter(x=>x!==r):[...marks,r];setM(m);localStorage.marks=JSON.stringify(m)}
  const text=(v:any)=>`${v.ar}\n${TR?v.en+' (Pickthall)\n':''}Quran ${c.n}:${v.a} (Tanzil.net)`
  const t=(k:'ar'|'tr'|'tf'|'flow',l:string)=><button aria-pressed={pf[k]} onClick={()=>pref({[k]:!pf[k]})}>{l}</button>
- return <div className="grid gap-4">
-  <div className="hero text-center"><h1>{c.name}</h1><p lang="ar" className="ar !text-center">{c.ar}</p><p className="mute">Surah {c.n}, {c.count} ayahs</p></div>
-  <div className="box row !p-2 sm:sticky top-0 z-10" role="toolbar" aria-label="Reading controls">
+ return <div className="mx-auto grid gap-4 max-w-3xl xl:max-w-6xl xl:grid-cols-[minmax(0,1fr)_20rem] items-start">
+  <div className="hero text-center xl:col-span-2"><h1>{c.name}</h1><p lang="ar" className="ar !text-center !text-4xl !leading-[2.2]">{c.ar}</p><p className="opacity-75">Surah {c.n}, {c.count} ayahs</p></div>
+  <div className="contents xl:flex xl:flex-col xl:gap-4 xl:col-start-2 xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
+  <div className="box row !p-3" role="toolbar" aria-label="Reading controls">
    <button aria-label="Smaller Arabic text" disabled={pf.size<=1.5} onClick={()=>pref({size:pf.size-.25})}>A−</button><button onClick={()=>pref({size:2})} aria-label="Reset text size">{Math.round(pf.size*50)}%</button><button aria-label="Larger Arabic text" disabled={pf.size>=4} onClick={()=>pref({size:pf.size+.25})}>A+</button>
    {TR&&<>{t('ar','Arabic')}{t('tr','Translation')}{t('tf','Tafseer')}</>}{t('flow','Continuous')}
    <button onClick={()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}>Fullscreen</button><button onClick={toggleTheme}>Theme</button>
    <select aria-label="Go to ayah" value="" onChange={e=>document.getElementById('a'+e.target.value)?.scrollIntoView()}><option value="">Ayah…</option>{ayahs.map(v=><option key={v.a}>{v.a}</option>)}</select></div>
-  {AU&&<div className="box row sticky bottom-2 z-10 order-last">
+  {AU&&<div className="box row !p-3 sticky bottom-20 lg:bottom-3 xl:static z-10 order-last shadow-xl xl:shadow-none">
    <button className="primary" onClick={()=>{if(!play)setP(1);else au.current!.paused?au.current!.play():au.current!.pause()}}>Play / pause</button>
    <button disabled={play<2} onClick={()=>setP(play-1)}>Previous</button><button disabled={!play||play>=c.count} onClick={()=>setP(play+1)}>Next</button>
    <audio ref={au} controls className="w-full" onEnded={ended} onPlaying={()=>setMsg('')} onWaiting={()=>setMsg('Loading audio…')} onError={()=>play&&setMsg('Audio failed to load. Check your connection or try another reciter.')}/>
@@ -34,8 +35,9 @@ export default function Reader({c,ayahs}:{c:any,ayahs:any[]}){
    <select aria-label="Speed" value={rate} onChange={e=>setR(+e.target.value)}>{[.75,1,1.25,1.5].map(x=><option key={x} value={x}>{x}×</option>)}</select>
    <button aria-pressed={rep} onClick={()=>setRep(!rep)}>Repeat ayah</button><button aria-pressed={all} onClick={()=>setAll(!all)}>Repeat surah</button></div></details>
    <span className="mute" role="status">{play?`${c.name} ${c.n}:${play}. `:''}{msg}</span></div>}
-  <div className={`${pf.flow?'flow box':'grid gap-3'} ${pf.ar?'':'noar'} ${pf.tr?'':'notr'} ${pf.tf?'':'notf'}`}>
-  {ayahs.map(v=>{const r=`${c.n}:${v.a}`;return <article id={`a${v.a}`} key={r} className="box scroll-mt-40">
+  </div>
+  <div className={`box min-w-0 xl:col-start-1 xl:row-start-2 ${pf.flow?'flow':''} ${pf.ar?'':'noar'} ${pf.tr?'':'notr'} ${pf.tf?'':'notf'}`}>
+  {ayahs.map(v=>{const r=`${c.n}:${v.a}`;return <article id={`a${v.a}`} key={r} className="verse scroll-mt-6">
    <p className="ar" dir="rtl" lang="ar">{v.ar}</p>
    {TR&&<><p className="ur tr" dir="rtl" lang="ur">{v.ur}</p><p className="tr">{v.en}</p><details><summary>Tafseer al-Muyassar (Arabic)</summary><p dir="rtl" lang="ar">{v.tf}</p><small>King Fahd Quran Complex, via Tanzil. Urdu: Jalandhry. English: Pickthall.</small></details></>}
    <div className="flex flex-wrap gap-2 mt-3 text-sm items-center"><span>{r}, Juz {v.j}, page {v.p}</span>
@@ -43,4 +45,4 @@ export default function Reader({c,ayahs}:{c:any,ayahs:any[]}){
     <button onClick={()=>navigator.clipboard.writeText(text(v))}>Copy</button>
     <button onClick={()=>navigator.share?navigator.share({text:text(v)}):navigator.clipboard.writeText(text(v))}>Share</button>
     {AU&&<button onClick={()=>setP(v.a)}>Play</button>}</div></article>})}</div>
-  <nav className="flex justify-between">{c.n>1?<a className="btn" href={`/surah/${c.n-1}`}>Previous surah</a>:<span/>}{c.n<114&&<a className="btn" href={`/surah/${c.n+1}`}>Next surah</a>}</nav></div>}
+  <nav className="flex justify-between gap-2 xl:col-span-2">{c.n>1?<a className="btn" href={`/surah/${c.n-1}`}>Previous surah</a>:<span/>}{c.n<114&&<a className="btn" href={`/surah/${c.n+1}`}>Next surah</a>}</nav></div>}

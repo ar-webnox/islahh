@@ -1,21 +1,32 @@
 @import "tailwindcss";
-:root{--bg:#f7f5f0;--card:#fff;--fg:#17231f;--mute:#5d6b65;--line:#e4e0d6;--brand:#0f5c4d;--on:#fff;--soft:#e6f0ea;--size:2rem}
-.dark{--bg:#0d1412;--card:#141d1a;--fg:#e8efeb;--mute:#9bada5;--line:#26342f;--brand:#6fcfae;--on:#06231b;--soft:#19302a}
-body{background:var(--bg);color:var(--fg);font-family:'Plus Jakarta Sans Variable',system-ui,sans-serif;line-height:1.6}
-h1{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:750;letter-spacing:-.02em;line-height:1.2}h2{font-size:1.15rem;font-weight:700;margin-bottom:.6rem}
-.wrap{width:100%;max-width:68rem;margin:auto;padding:.75rem 1rem}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.1rem;box-shadow:0 1px 2px #0000000a;min-width:0}
-a.box{transition:border-color .2s,transform .2s}a.box:hover{border-color:var(--brand);transform:translateY(-2px)}
-.hero{background:var(--soft) url(/pattern.svg);border-radius:24px;padding:clamp(1.5rem,5vw,3rem)}
-.ar{font-family:'Amiri Quran',serif;font-size:var(--size);line-height:2.3;text-align:right;overflow-wrap:break-word}
-.ur{font-family:'Noto Nastaliq Urdu',serif;font-size:1.15rem;line-height:2.5}
-.mute{color:var(--mute);font-size:.875rem}
-button,input,select,.btn{min-height:2.5rem;border:1px solid var(--line);border-radius:10px;padding:.35rem .8rem;background:var(--card);max-width:100%;font-size:.9rem}
-.btn{display:inline-flex;align-items:center}button:hover,.btn:hover{border-color:var(--brand)}
+:root{--bg:#f3f1ea;--card:#fffefb;--fg:#14211e;--mute:#5b6864;--line:#e2ded2;--brand:#14483e;--on:#f7f4ea;--soft:#e4ede6;--accent:#b4502f;--size:2rem}
+.dark{--bg:#0b1110;--card:#121b19;--fg:#e9eee9;--mute:#94a6a0;--line:#22302c;--brand:#8ed6bc;--on:#062019;--soft:#172a25;--accent:#ee9b76}
+body{background:var(--bg);color:var(--fg);font-family:'Plus Jakarta Sans Variable',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1{font-size:clamp(1.8rem,3.2vw,2.9rem);font-weight:700;letter-spacing:-.035em;line-height:1.12}h2{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.8rem}
+.shell{min-height:100vh;padding-bottom:5rem}main{max-width:96rem;margin:auto;padding:1rem}
+.side{position:fixed;inset:auto 0 0;z-index:30;display:flex;justify-content:space-around;gap:.25rem;padding:.4rem .5rem calc(.4rem + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.side a,.side button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;border-radius:12px;padding:.3rem .8rem;font-size:.7rem;font-weight:600;color:var(--mute)}
+.side [aria-current=page]{background:var(--soft);color:var(--brand)}.side .logo{display:none}
+@media(min-width:64rem){.shell{padding:0 0 0 5.75rem}main{padding:2rem 2.5rem}.side{inset:0 auto 0 0;width:5.75rem;flex-direction:column;justify-content:flex-start;align-items:center;padding:1.25rem 0;border:0;border-right:1px solid var(--line)}.side .logo{display:block;margin-bottom:1.5rem;padding:0}.side button{margin-top:auto}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.25rem;min-width:0}
+a.box,.lift{transition:border-color .2s,transform .2s,box-shadow .2s}a.box:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:0 12px 28px -18px #0006}
+.hero{position:relative;overflow:hidden;background:#123c34;color:#f4f1e6;border-radius:28px;padding:clamp(1.5rem,4vw,3.25rem)}
+.hero:after{content:"";position:absolute;right:-3rem;bottom:-4rem;width:19rem;height:19rem;background:url(/mark.svg) center/contain no-repeat;opacity:.1;pointer-events:none}
+.hero .btn{background:transparent;border-color:#ffffff40;color:inherit}.hero .btn.primary{background:#f4f1e6;color:#123c34}
+.eyebrow{font-size:.8rem;font-weight:700;color:var(--accent)}.hero .eyebrow{color:#f0a987}
+.ar{font-family:'Amiri Quran',serif;font-size:var(--size);line-height:2.35;text-align:right;overflow-wrap:break-word}
+.ur{font-family:'Noto Nastaliq Urdu',serif;font-size:1.15rem;line-height:2.6}
+.mute{color:var(--mute);font-size:.85rem}
+button,input,select,.btn{min-height:2.6rem;border:1px solid var(--line);border-radius:12px;padding:.4rem .9rem;background:var(--card);color:var(--fg);max-width:100%;font-size:.88rem;font-weight:600;transition:background .15s,border-color .15s}
+button:not(:disabled),select,.btn{cursor:pointer}button:disabled{opacity:.4}
+.btn{display:inline-flex;align-items:center;justify-content:center}button:hover,.btn:hover{border-color:var(--brand)}
 .primary,button[aria-pressed=true]{background:var(--brand);color:var(--on);border-color:var(--brand)}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-.num{display:grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;border-radius:12px;background:var(--soft);color:var(--brand);font-weight:700;font-size:.85rem}
-.noar article .ar,.notr .tr,.notf details{display:none}
-.flow{direction:rtl}.flow article{display:inline;border:0;padding:0;background:none;box-shadow:none}.flow article .ar{display:inline}.flow article>:not(.ar){display:none}.flow article .ar::after{content:" ۝ "}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.num{display:grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;border-radius:50% 50% 12px 12px;background:var(--soft);color:var(--brand);font-weight:700;font-size:.82rem}
+.cards{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))}
+.verse{border-bottom:1px solid var(--line);padding:1.5rem 0}.verse:last-child{border:0}.verse:target{background:var(--soft);border-radius:16px;padding-inline:1rem}
+.verse button{min-height:2.25rem;border-color:transparent;background:transparent;color:var(--mute)}.verse button:hover{background:var(--soft)}.verse button[aria-pressed=true]{color:var(--accent)}
+.noar article .ar,.notr .tr,.notf article details{display:none}
+.flow{direction:rtl}.flow article{display:inline;border:0;padding:0;background:none}.flow article .ar{display:inline}.flow article>:not(.ar){display:none}.flow article .ar::after{content:" ۝ "}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
