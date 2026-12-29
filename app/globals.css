@@ -40,3 +40,7 @@ button:not(:disabled),select,.btn{cursor:pointer}button:disabled{opacity:.4}
 .flow{direction:rtl}.flow article{display:inline;border:0;padding:0;background:none}.flow article .ar{display:inline}.flow article>:not(.ar){display:none}.flow article .ar::after{content:" ۝ "}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 input,select{accent-color:var(--brand)}
+.verse .ar{line-height:var(--gap,2.35)}.verse .tr{font-size:calc(1rem*var(--trs,1))}.verse .ur.tr{font-size:calc(1.15rem*var(--trs,1))}
+.hifz article .ar:not(.show){filter:blur(9px);cursor:pointer;user-select:none}
+[data-hl=amber]{box-shadow:inset 4px 0 #d99a2b}[data-hl=green]{box-shadow:inset 4px 0 #2f9e6e}[data-hl=blue]{box-shadow:inset 4px 0 #3b82c4}[data-hl=rose]{box-shadow:inset 4px 0 #d4587a}
+.verse[data-hl]{padding-inline:1rem}progress{accent-color:var(--brand)}

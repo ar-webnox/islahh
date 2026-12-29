@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
 import {SITE,load} from '../lib/site'
+import Progress from './Progress'
 export default function Home({s,juz}:{s:any[],juz:Record<string,string>}){
  const [u,setU]=useState<any>({read:[],marks:[],recent:[]}),[day,setDay]=useState<any>()
  useEffect(()=>{setU({last:load('last',null),read:load('read',[]),marks:load('marks',[]),recent:load('recent',[])})
@@ -17,5 +18,6 @@ export default function Home({s,juz}:{s:any[],juz:Record<string,string>}){
    <p className="mute">{u.read.length} of 6236 ayahs viewed, {u.marks.length} saved</p></section>
   <section className="box xl:col-span-8 flex flex-col"><p className="eyebrow">Ayah of the day</p>{day?<><p className="ar my-auto py-4" dir="rtl" lang="ar">{day[2]}</p>{day[3]&&<p className="max-w-3xl">{day[3]} <span className="mute">(Pickthall)</span></p>}<a className="btn mt-4 self-start" href={`/surah/${day[0]}#a${day[1]}`}>{s[day[0]-1].name} {day[0]}:{day[1]}</a></>:<p className="mute py-8">{day===null?'Could not load. Check your connection and reload.':'Loading…'}</p>}</section>
   <section className="box xl:col-span-4"><h2>Jump to a Juz</h2><div className="grid grid-cols-5 sm:grid-cols-10 xl:grid-cols-5 gap-2">{Object.entries(juz).map(([n,h])=><a className="btn !px-0" key={n} href={h} aria-label={`Juz ${n}`}>{n}</a>)}</div></section>
+  <Progress/>
   {u.recent.length>0&&<section className="xl:col-span-12 mt-4">{head('Recently read','/saved')}<div className="cards">{u.recent.map(card)}</div></section>}
   <section className="xl:col-span-12 mt-4">{head('Often recited','/quran')}<div className="cards">{[1,18,36,55,56,67,78,112].map(card)}</div></section></div>}
