@@ -45,3 +45,6 @@ input,select{accent-color:var(--brand)}
 [data-hl=amber]{box-shadow:inset 4px 0 #d99a2b}[data-hl=green]{box-shadow:inset 4px 0 #2f9e6e}[data-hl=blue]{box-shadow:inset 4px 0 #3b82c4}[data-hl=rose]{box-shadow:inset 4px 0 #d4587a}
 .verse[data-hl]{padding-inline:1rem}progress{accent-color:var(--brand)}
 .veil{filter:blur(8px);cursor:pointer;user-select:none}@media(max-width:63.99rem){.side a,.side button{padding:.3rem .5rem}}mark{background:var(--soft);color:var(--brand);font-weight:600}
+.compact .box{padding:.85rem;border-radius:14px}.compact button,.compact select,.compact input,.compact .btn{min-height:2.25rem}.compact main{gap:.5rem}
+.calm *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.contrast{--mute:var(--fg);--line:color-mix(in srgb,var(--fg) 55%,transparent)}

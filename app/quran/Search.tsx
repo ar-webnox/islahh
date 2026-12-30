@@ -14,7 +14,7 @@ export default function S({d}:{d:any}){
  const list=d.s.filter((c:any)=>(!k||strip(`${c.n} ${c.name} ${c.ar}`).includes(k))&&(!sur||c.n===sur)&&(!len||(c.count<50?'s':c.count<=100?'m':'l')===len))
  if(rev)list.reverse()
  return <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] items-start">
-  <aside className="box grid gap-3 lg:sticky lg:top-6"><h1 className="!text-3xl">Quran</h1>
+  <aside className="box grid gap-3 lg:sticky lg:top-6"><h1 className="!text-3xl">Quran</h1><a className="btn" href="/browse">Sajdah, Hizb, Manzil, Ruku, pages</a>
   <input ref={box} type="search" aria-label="Search" placeholder={`Surah, 2:255, Arabic${TR?', English or Urdu':''} ( / )`} value={q} onChange={e=>setQ(e.target.value)} onBlur={keep} onKeyDown={e=>e.key==='Enter'&&keep()}/>
   {past.length>0&&<div className="row" aria-label="Recent searches">{past.map(x=><button key={x} onClick={()=>setQ(x)}>{x}</button>)}<button onClick={()=>{setPast([]);save('searches',[])}}>Clear history</button></div>}
   <div className="grid gap-2"><select aria-label="Limit to surah" value={sur} onChange={e=>setSur(+e.target.value)}><option value={0}>All surahs</option>{d.s.map((c:any)=><option key={c.n} value={c.n}>{c.n}. {c.name}</option>)}</select>

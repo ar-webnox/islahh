@@ -14,7 +14,7 @@ export default function C({s}:{s:any[]}){
  const link=(x:string)=><a className="btn" key={x} href={`/surah/${x.replace(':','#a')}`}>{x}</a>
  const surahs=[...new Set(all.map(x=>+x.split(':')[0]))].sort((a,b)=>a-b)
  return <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] items-start"><div className="grid gap-4 min-w-0"><h1>Hifz center</h1>
-  <div className="row">{[['learning','Learning'],['memorized','Memorized'],['weak','Needs revision']].map(([k,l])=><span className="box !py-2" key={k}><b>{all.filter(x=>h[x].s===k).length}</b> {l}</span>)}<span className="box !py-2"><b>{log[day()]||0}</b> reviewed today</span></div>
+  <div className="row">{[['learning','Learning'],['memorized','Memorized'],['weak','Needs revision']].map(([k,l])=><span className="box !py-2" key={k}><b>{all.filter(x=>h[x].s===k).length}</b> {l}</span>)}<span className="box !py-2"><b>{log[day()]||0}</b> of {load('plan',{}).memo||5} reviewed today</span></div>
   <section className="box grid gap-3"><div className="row justify-between"><h2>Revision due: {due.length}</h2><select aria-label="What to hide" value={hide} onChange={e=>{setHide(e.target.value);setShown([])}}><option value="all">Hide whole ayah</option><option value="alt">Hide every other word</option></select></div>
    {!all.length?<p>Open an ayah, choose “Note, highlight, memorize” and set its status to start a revision queue. <a className="underline" href="/surah/1">Open the Quran</a></p>:!r?<p>Nothing is due today.</p>:<>
     <p className="mute">{s[+r.split(':')[0]-1].name} {r}. Recite from memory, then reveal. Tap a hidden word to check it.</p>

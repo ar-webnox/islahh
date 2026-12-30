@@ -3,25 +3,24 @@ import {useEffect,useRef,useState} from 'react'
 import {TR,AUDIO as AU,load,save,toggleTheme} from '../../../lib/site'
 import {day} from '../../../lib/day'
 import Tools from './Tools'
-const RECITERS=[['Alafasy_128kbps','Mishary Alafasy'],['Husary_128kbps','Mahmoud Al-Husary'],['Abdurrahmaan_As-Sudais_192kbps','Abdurrahman As-Sudais']]
-const DEF={size:2,ar:true,tr:true,tf:true,flow:false,lang:'both',gap:2.35,trs:1,wide:false,hifz:false}
+import {DEFAULTS as DEF,RECITERS} from '../../../lib/prefs'
 const pad=(n:number)=>String(n).padStart(3,'0')
-export default function Reader({c,ayahs}:{c:any,ayahs:any[]}){
+export default function Reader({c,ayahs,sajdah}:{c:any,ayahs:any[],sajdah:number[]}){
  const [marks,setM]=useState<string[]>([]),[play,setP]=useState(0),[rate,setR]=useState(1),[rep,setRep]=useState(false),au=useRef<HTMLAudioElement>(null)
  const [pf,setPf]=useState(DEF),[who,setWho]=useState(RECITERS[0][0]),[all,setAll]=useState(false),[msg,setMsg]=useState(''),[at,setAt]=useState(0),[hl,setHl]=useState<Record<string,string>>({}),[rg,setRg]=useState({from:1,to:1,times:3}),[sleep,setSleep]=useState(0),loop=useRef(0),ranged=useRef(false)
  useEffect(()=>setHl(load('hl',{})),[])
  useEffect(()=>{if(!sleep)return;const t=setTimeout(()=>{au.current?.pause();setSleep(0)},sleep*6e4);return()=>clearTimeout(t)},[sleep])
  useEffect(()=>{const f=()=>setPf({...DEF,...load('prefs',{})});addEventListener('prefs',f);return()=>removeEventListener('prefs',f)},[])
  const pref=(x:Partial<typeof DEF>)=>{const n={...pf,...x};setPf(n);save('prefs',n);document.documentElement.style.setProperty('--size',n.size+'rem')}
- useEffect(()=>{setPf({...DEF,...load('prefs',{})});setM(load('marks',[]));setWho(load('reciter',RECITERS[0][0]))
+ useEffect(()=>{const x={...DEF,...load('prefs',{})};setPf(x);setR(x.rate);setRg(g=>({...g,times:x.times}));const was=String(load('last',''));if(x.open==='resume'&&!location.hash&&was.startsWith(c.n+':'))document.getElementById('a'+was.split(':')[1])?.scrollIntoView();setM(load('marks',[]));setWho(load('reciter',RECITERS[0][0]))
   save('recent',[c.n,...load('recent',[]).filter((x:number)=>x!==c.n)].slice(0,6))
   const read=new Set(load('read',[]))
   const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const r=`${c.n}:${e.target.id.slice(1)}`;read.add(r);setAt(+e.target.id.slice(1));save('last',r);save('read',[...read]);const ds=load('days',{}),k=day();ds[k]=[...new Set([...(ds[k]||[]),r])];Object.keys(ds).sort().slice(0,-60).forEach(x=>delete ds[x]);save('days',ds)}}),{rootMargin:'-30% 0px -60% 0px'})
   document.querySelectorAll('article').forEach(a=>o.observe(a));return()=>o.disconnect()},[c.n])
- useEffect(()=>{const a=au.current;if(a&&play){setMsg('Loading audio…');a.src=`https://everyayah.com/data/${who}/${pad(c.n)}${pad(play)}.mp3`;a.playbackRate=rate;a.play().catch(()=>setMsg('Press play to start.'));document.getElementById('a'+play)?.scrollIntoView({block:'center'})}},[play,who])
+ useEffect(()=>{const a=au.current;if(a&&play){setMsg('Loading audio…');a.src=`https://everyayah.com/data/${who}/${pad(c.n)}${pad(play)}.mp3`;a.playbackRate=rate;a.play().catch((e:Error)=>setMsg(e.name==='NotAllowedError'?'Your browser blocked autoplay. Press play to start.':'Audio failed to load. Check your connection or try another reciter.'));document.getElementById('a'+play)?.scrollIntoView({block:'center'})}},[play,who])
  useEffect(()=>{if(au.current)au.current.playbackRate=rate},[rate])
  const startRange=()=>{const from=Math.min(Math.max(1,rg.from),c.count),to=Math.min(Math.max(from,rg.to),c.count);setRg({...rg,from,to});loop.current=1;ranged.current=true;if(play===from){au.current!.currentTime=0;au.current!.play()}else setP(from)}
- const ended=()=>{if(rep)au.current!.play();else if(ranged.current){if(play<rg.to)setP(play+1);else if(loop.current<rg.times){loop.current++;if(rg.from===play)au.current!.play();else setP(rg.from)}else ranged.current=false}else setP(play<c.count?play+1:all?1:0)}
+ const ended=()=>{if(rep)au.current!.play();else if(ranged.current){if(play<rg.to)setP(play+1);else if(loop.current<rg.times){loop.current++;if(rg.from===play)au.current!.play();else setP(rg.from)}else ranged.current=false}else if(pf.auto||all)setP(play<c.count?play+1:all?1:0)}
  const mark=(r:string)=>{const m=marks.includes(r)?marks.filter(x=>x!==r):[...marks,r];setM(m);localStorage.marks=JSON.stringify(m)}
  const text=(v:any)=>`${v.ar}\n${TR?v.en+' (Pickthall)\n':''}Quran ${c.n}:${v.a} (Tanzil.net)`
  const t=(k:'ar'|'tr'|'tf'|'flow'|'wide'|'hifz',l:string)=><button aria-pressed={pf[k]} onClick={()=>pref({[k]:!pf[k]})}>{l}</button>
@@ -52,7 +51,7 @@ export default function Reader({c,ayahs}:{c:any,ayahs:any[]}){
   {ayahs.map(v=>{const r=`${c.n}:${v.a}`;return <article data-hl={hl[r]} onClick={e=>{if(pf.hifz&&(e.target as Element).matches('.ar'))(e.target as Element).classList.toggle('show')}} id={`a${v.a}`} key={r} className={`verse scroll-mt-6 ${play===v.a?'now':''}`}>
    <p className="ar" dir="rtl" lang="ar">{v.ar}</p>
    {TR&&<><p className="ur tr" dir="rtl" lang="ur">{v.ur}</p><p className="tr en">{v.en}</p><details><summary>Tafseer al-Muyassar (Arabic)</summary><p dir="rtl" lang="ar">{v.tf}</p><small>King Fahd Quran Complex, via Tanzil. Urdu: Jalandhry. English: Pickthall.</small></details></>}
-   <div className="flex flex-wrap gap-2 mt-3 text-sm items-center"><span>{r}, Juz {v.j}, page {v.p}</span>
+   <div className="flex flex-wrap gap-2 mt-3 text-sm items-center"><span>{r}, Juz {v.j}, page {v.p}</span>{sajdah.includes(v.a)&&<a className="btn" href="/browse#sajdah">۩ Sajdah</a>}
     <button onClick={()=>mark(r)} aria-pressed={marks.includes(r)}>{marks.includes(r)?'Saved':'Save'}</button>
     <button onClick={()=>navigator.clipboard.writeText(text(v))}>Copy</button>
     <button onClick={()=>navigator.share?navigator.share({text:text(v)}):navigator.clipboard.writeText(text(v))}>Share</button>
