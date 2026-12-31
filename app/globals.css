@@ -59,3 +59,4 @@ input,select{accent-color:var(--brand)}
 .focusRing :focus-visible{outline-width:4px}
 .focus:has(.readbar) .side,.focus:has(.readbar) .top{display:none}@media(min-width:64rem){.focus .shell:has(.readbar){padding-left:0}}
 @media(max-width:63.99rem){.set-nav a[aria-current]{background:none;color:inherit}}
+.dial{position:relative;width:12rem;height:12rem;margin:1rem auto;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center}.dial i{font-style:normal;color:var(--accent);font-size:2rem;width:2rem;height:10rem;line-height:1}.tap{width:min(17rem,80vw);aspect-ratio:1;border-radius:50%!important;margin:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:manipulation}.tap b{font-size:4.5rem;line-height:1}

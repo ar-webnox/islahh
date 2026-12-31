@@ -7,7 +7,7 @@ export default function C({s}:{s:any[]}){
  const [h,setH]=useState<Record<string,Item>>(),[text,setText]=useState<Record<string,string>>(),[err,setErr]=useState(false),[hide,setHide]=useState('all'),[shown,setShown]=useState<number[]|true>([]),[log,setLog]=useState<Record<string,number>>({})
  const fetchText=()=>{setErr(false);fetch('/search.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>setText(Object.fromEntries(a.map((v:any)=>[`${v[0]}:${v[1]}`,v[2]])))).catch(()=>setErr(true))}
  useEffect(()=>{setH(items());setLog(load('sessions',{}));fetchText()},[])
- if(!h)return <p className="box">Loading your progress…</p>
+ if(!h)return <div className="box"><h1>Hifz center</h1><p>Opening your saved progress…</p><p className="mute">If this stays here, the app’s script has not run. <a className="underline" href="/hifz">Reload the page</a>.</p></div>
  const all=Object.keys(h),due=all.filter(r=>h[r].due<=day()).sort((a,b)=>h[a].due.localeCompare(h[b].due)),r=due[0]
  const weak=all.filter(x=>h[x].s==='weak'||h[x].lapses>1),words=r&&text?.[r]?text[r].split(' '):[]
  const answer=(ok:boolean)=>{setH(review(r,ok));setLog(load('sessions',{}));setShown([])}

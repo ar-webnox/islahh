@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react'
 import {SITE,load} from '../lib/site'
 import Progress from './Progress'
+import Today from './Today'
 export default function Home({s,juz,pool}:{pool:any[],s:any[],juz:Record<string,string>}){
  const [u,setU]=useState<any>({read:[],marks:[],recent:[]}),[day,setDay]=useState<any>(pool[0])
  useEffect(()=>{setU({last:load('last',null),read:load('read',[]),marks:load('marks',[]),recent:load('recent',[])})
@@ -10,6 +11,7 @@ export default function Home({s,juz,pool}:{pool:any[],s:any[],juz:Record<string,
  const last=u.last?.split(':')
  const pct=u.read.length/62.36,head=(t:string,h?:string)=><div className="row justify-between"><h2>{t}</h2>{h&&<a className="mute underline mb-3" href={h}>View all</a>}</div>
  return <div className="grid gap-4 xl:grid-cols-12">
+  <Today/>
   <section className="hero xl:col-span-8 flex flex-col justify-end min-h-72"><p className="eyebrow">{SITE.tagline}</p><h1 className="my-3 max-w-xl">{last?'Your place is waiting.':'A quiet place to read the Quran.'}</h1><p className="opacity-80 max-w-md mb-5">{SITE.description}</p>
    {last&&<div className="max-w-md mb-4"><div className="bar"><i style={{width:`${+last[1]/s[last[0]-1].count*100}%`}}/></div><p className="text-sm opacity-75 mt-1">Ayah {last[1]} of {s[last[0]-1].count} in {s[last[0]-1].name}</p></div>}
    <div className="row relative z-10"><a className="btn primary" href={last?`/surah/${last[0]}#a${last[1]}`:'/surah/1'}>{last?`Continue at ${s[last[0]-1].name} ${u.last}`:'Start with Al-Fatihah'}</a><a className="btn" href="/quran">Browse and search</a></div></section>

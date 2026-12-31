@@ -1,0 +1,28 @@
+'use client'
+import {useEffect,useState} from 'react'
+import {CITIES,METHODS,PRAYERS,config,times,next,qibla} from '../../lib/prayer'
+import {load,save} from '../../lib/site'
+import {day} from '../../lib/day'
+export default function Salah(){const [c,setC]=useState<any>(),[now,setNow]=useState(new Date()),[log,setLog]=useState<any>({}),[msg,setMsg]=useState(''),[head,setHead]=useState<number>()
+ useEffect(()=>{setC(config());setLog(load('salah',{}));const t=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(t)},[])
+ const set=(x:any)=>{const n={...c,...x};setC(n);save('prayer',n)}
+ const locate=()=>{if(!navigator.geolocation)return setMsg('This browser has no location service. Choose a city.');setMsg('Finding your location…');navigator.geolocation.getCurrentPosition(p=>{set({city:{name:'My location',lat:p.coords.latitude,lng:p.coords.longitude,tz:Intl.DateTimeFormat().resolvedOptions().timeZone}});setMsg('')},()=>setMsg('Location was not shared. Choose a city instead.'))}
+ const compass=async()=>{const E=window.DeviceOrientationEvent as any;if(!E)return setMsg('No compass sensor support. Use the bearing from true north.')
+  if(E.requestPermission&&await E.requestPermission().catch(()=>'')!=='granted')return setMsg('Compass permission was not granted.')
+  let got=false;const on=(e:any)=>{const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h!=null){got=true;setHead(h);setMsg('')}};addEventListener('deviceorientationabsolute',on);addEventListener('deviceorientation',on)
+  setTimeout(()=>{if(!got)setMsg('No compass reading from this device. Use the bearing from true north.')},2000)}
+ if(!c)return <p className="box">Preparing prayer times…</p>
+ const t=times(c,now),n=next(c,now),q=c.city&&qibla(c.city.lat,c.city.lng),left=n?Math.floor((+n.time-+now)/1000):0,today=log[day()]||{}
+ const mark=(k:string,v:string)=>{const x={...log,[day()]:{...today,[k]:v}};setLog(x);save('salah',x)}
+ const week=[0,1,2,3,4,5,6].flatMap(i=>Object.values(log[day(i)]||{})),count=(v:string)=>week.filter(x=>x===v).length
+ return <div className="grid gap-4 max-w-6xl lg:grid-cols-2 items-start"><h1 className="lg:col-span-2">Salah</h1>
+  <section className="hero lg:col-span-2"><div className="row"><select className="!text-black" aria-label="City" value={c.city?.name||''} onChange={e=>{const x=CITIES.find(i=>i[0]===e.target.value);if(x)set({city:{name:x[0],lat:x[1],lng:x[2],tz:x[3]}})}}><option value="" disabled>Choose a city</option>{c.city?.name==='My location'&&<option>My location</option>}{CITIES.map(x=><option key={x[0]}>{x[0]}</option>)}</select><button className="!text-black" onClick={locate}>Use my location</button></div>
+   {n?<><p className="eyebrow mt-4">Next prayer in {c.city.name}</p><h2 className="!text-4xl capitalize">{n.k} {n.label}</h2><p role="timer">in {Math.floor(left/3600)}h {Math.floor(left/60)%60}m {left%60}s</p></>:<p className="mt-4">Choose a location to see prayer times.</p>}<p role="status">{msg}</p></section>
+  {t&&<section className="box"><h2>Today</h2>{t.map(x=><div className="row justify-between py-2 border-b" style={{borderColor:'var(--line)'}} key={x.k}><b className="capitalize w-20">{x.k}</b><span>{x.label}{x.fixed&&<small className="mute"> mosque</small>}</span><select aria-label={`${x.k} status`} value={today[x.k]||''} onChange={e=>mark(x.k,e.target.value)}><option value="">Not recorded</option><option value="ontime">On time</option><option value="jamaah">In congregation</option><option value="late">Late</option><option value="missed">Missed</option><option value="qaza">Made up (Qaza)</option></select></div>)}
+   <p className="mute mt-3">Last 7 days: {count('ontime')+count('jamaah')} on time, {count('late')} late, {count('missed')} missed, {count('qaza')} made up.</p></section>}
+  <section className="box"><h2>Calculation</h2>{([['method','Method',METHODS],['asr','Asr',['Hanafi','Standard']],['lat','High latitude',['auto','middleofthenight','seventhofthenight','twilightangle']]] as [string,string,string[]][]).map(([k,l,o])=><label className="row justify-between py-1" key={k}>{l}<select value={c[k]} onChange={e=>set({[k]:e.target.value})}>{o.map(x=><option key={x}>{x}</option>)}</select></label>)}
+   <details className="mt-2"><summary>Adjust minutes or enter mosque times</summary>{PRAYERS.map(k=><div className="row py-1" key={k}><span className="capitalize w-20">{k}</span><input className="w-20" type="number" aria-label={`${k} minutes`} value={c.offset[k]||0} onChange={e=>set({offset:{...c.offset,[k]:+e.target.value}})}/><input type="time" aria-label={`${k} mosque time`} value={c.fixed[k]||''} onChange={e=>set({fixed:{...c.fixed,[k]:e.target.value}})}/></div>)}</details>
+   <p className="mute mt-2">Times are calculated on your device. Methods differ, so compare with your local mosque.</p></section>
+  {q&&<section className="box text-center lg:col-span-2" id="qibla"><h2>Qibla</h2><p><b className="text-3xl">{q.deg.toFixed(1)}°</b> clockwise from true north. {Math.round(q.km).toLocaleString()} km to the Kaaba.</p>
+   <div className="dial" role="img" aria-label={`Qibla at ${q.deg.toFixed(0)} degrees`}><span className="absolute top-1">{head==null?'N':''}</span><i style={{rotate:`${q.deg-(head||0)}deg`}}>▲</i></div><button onClick={compass}>Use compass</button>
+   <p className="mute">{head==null?'The arrow shows the bearing with north at the top. It does not move with your device.':'Arrow is relative to the top of your device. Move in a figure eight to calibrate. Compass readings use magnetic north and can be wrong near metal, so check against the true bearing.'}</p></section>}</div>}
