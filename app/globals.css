@@ -48,3 +48,14 @@ input,select{accent-color:var(--brand)}
 .compact .box{padding:.85rem;border-radius:14px}.compact button,.compact select,.compact input,.compact .btn{min-height:2.25rem}.compact main{gap:.5rem}
 .calm *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .contrast{--mute:var(--fg);--line:color-mix(in srgb,var(--fg) 55%,transparent)}
+.settings{display:grid;gap:1.5rem;max-width:70rem}.set-nav,.set-panel{min-width:0}.set-nav{display:grid;gap:.75rem;align-content:start}.set-nav h1{font-size:2rem}
+.set-nav nav{display:grid;gap:2px}.set-nav a{display:flex;align-items:center;gap:.75rem;min-height:2.75rem;padding:.4rem .75rem;border-radius:12px;font-size:.92rem;font-weight:550}.set-nav a span{width:1.25rem;text-align:center;color:var(--brand)}.set-nav a em{margin-left:auto;font-style:normal;color:var(--mute)}.set-nav a:hover,.set-nav a[aria-current]{background:var(--soft);color:var(--brand)}
+.set-list{background:var(--card);border:1px solid var(--line);border-radius:18px}.set-row{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-top:1px solid var(--line)}.set-row:first-child{border:0}.set-row>div:first-child{flex:1 1 14rem}.set-row input:not([type=range]){max-width:14rem}
+.seg{display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--soft);border-radius:14px}.seg button{border:0;background:transparent}.seg button[aria-pressed=true]{background:var(--brand)}
+.switch{width:3.25rem;min-height:2rem!important;height:2rem;padding:3px;border-radius:99px;background:var(--line)}.switch i{display:block;width:1.5rem;height:1.5rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:translate .15s}.switch[aria-checked=true]{background:var(--brand)}.switch[aria-checked=true] i{translate:1.2rem}.switch[aria-checked=true] i{background:var(--on)}
+.danger{color:var(--accent);border-color:var(--accent)}
+.set-panel{display:none}.settings.open .set-nav{display:none}.settings.open .set-panel{display:block}.set-back{margin-bottom:1rem}
+@media(min-width:64rem){.settings{grid-template-columns:17rem minmax(0,46rem)}.set-nav,.settings.open .set-nav{display:grid;position:sticky;top:2rem;max-height:calc(100vh - 4rem);overflow-y:auto}.set-panel{display:block}.set-back{display:none}}
+.focusRing :focus-visible{outline-width:4px}
+.focus:has(.readbar) .side,.focus:has(.readbar) .top{display:none}@media(min-width:64rem){.focus .shell:has(.readbar){padding-left:0}}
+@media(max-width:63.99rem){.set-nav a[aria-current]{background:none;color:inherit}}

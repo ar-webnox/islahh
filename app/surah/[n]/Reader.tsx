@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react'
 import {TR,AUDIO as AU,load,save,toggleTheme} from '../../../lib/site'
 import {day} from '../../../lib/day'
 import Tools from './Tools'
-import {DEFAULTS as DEF,RECITERS} from '../../../lib/prefs'
+import {applyPrefs,DEFAULTS as DEF,RECITERS} from '../../../lib/prefs'
 const pad=(n:number)=>String(n).padStart(3,'0')
 export default function Reader({c,ayahs,sajdah}:{c:any,ayahs:any[],sajdah:number[]}){
  const [marks,setM]=useState<string[]>([]),[play,setP]=useState(0),[rate,setR]=useState(1),[rep,setRep]=useState(false),au=useRef<HTMLAudioElement>(null)
@@ -11,7 +11,7 @@ export default function Reader({c,ayahs,sajdah}:{c:any,ayahs:any[],sajdah:number
  useEffect(()=>setHl(load('hl',{})),[])
  useEffect(()=>{if(!sleep)return;const t=setTimeout(()=>{au.current?.pause();setSleep(0)},sleep*6e4);return()=>clearTimeout(t)},[sleep])
  useEffect(()=>{const f=()=>setPf({...DEF,...load('prefs',{})});addEventListener('prefs',f);return()=>removeEventListener('prefs',f)},[])
- const pref=(x:Partial<typeof DEF>)=>{const n={...pf,...x};setPf(n);save('prefs',n);document.documentElement.style.setProperty('--size',n.size+'rem')}
+ const pref=(x:Partial<typeof DEF>)=>{const n={...pf,...x};setPf(n);save('prefs',n);applyPrefs(n)}
  useEffect(()=>{const x={...DEF,...load('prefs',{})};setPf(x);setR(x.rate);setRg(g=>({...g,times:x.times}));const was=String(load('last',''));if(x.open==='resume'&&!location.hash&&was.startsWith(c.n+':'))document.getElementById('a'+was.split(':')[1])?.scrollIntoView();setM(load('marks',[]));setWho(load('reciter',RECITERS[0][0]))
   save('recent',[c.n,...load('recent',[]).filter((x:number)=>x!==c.n)].slice(0,6))
   const read=new Set(load('read',[]))
@@ -23,14 +23,14 @@ export default function Reader({c,ayahs,sajdah}:{c:any,ayahs:any[],sajdah:number
  const ended=()=>{if(rep)au.current!.play();else if(ranged.current){if(play<rg.to)setP(play+1);else if(loop.current<rg.times){loop.current++;if(rg.from===play)au.current!.play();else setP(rg.from)}else ranged.current=false}else if(pf.auto||all)setP(play<c.count?play+1:all?1:0)}
  const mark=(r:string)=>{const m=marks.includes(r)?marks.filter(x=>x!==r):[...marks,r];setM(m);localStorage.marks=JSON.stringify(m)}
  const text=(v:any)=>`${v.ar}\n${TR?v.en+' (Pickthall)\n':''}Quran ${c.n}:${v.a} (Tanzil.net)`
- const t=(k:'ar'|'tr'|'tf'|'flow'|'wide'|'hifz',l:string)=><button aria-pressed={pf[k]} onClick={()=>pref({[k]:!pf[k]})}>{l}</button>
+ const t=(k:'ar'|'tr'|'tf'|'flow'|'wide'|'hifz'|'focus',l:string)=><button aria-pressed={pf[k]} onClick={()=>pref({[k]:!pf[k]})}>{l}</button>
  return <div className={`mx-auto grid gap-4 max-w-3xl ${pf.wide?'xl:max-w-none':'xl:max-w-6xl'} xl:grid-cols-[minmax(0,1fr)_20rem] items-start`}>
   <div className="readbar" style={{width:`${at/c.count*100}%`}} aria-hidden="true"/>
   <div className="hero text-center xl:col-span-2"><h1>{c.name}</h1><p lang="ar" className="ar !text-center !text-4xl !leading-[2.2]">{c.ar}</p><p className="opacity-75">Surah {c.n}, {c.count} ayahs</p></div>
   <div className="contents xl:flex xl:flex-col xl:gap-4 xl:col-start-2 xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
   <div className="box row !p-3" role="toolbar" aria-label="Reading controls">
    <button aria-label="Smaller Arabic text" disabled={pf.size<=1.5} onClick={()=>pref({size:pf.size-.25})}>A−</button><button onClick={()=>pref({size:2})} aria-label="Reset text size">{Math.round(pf.size*50)}%</button><button aria-label="Larger Arabic text" disabled={pf.size>=4} onClick={()=>pref({size:pf.size+.25})}>A+</button>
-   {TR&&<>{t('ar','Arabic')}{t('tr','Translation')}{t('tf','Tafseer')}</>}{t('flow','Continuous')}{t('wide','Wide')}{t('hifz','Hifz')}
+   {TR&&<>{t('ar','Arabic')}{t('tr','Translation')}{t('tf','Tafseer')}</>}{t('flow','Continuous')}{t('wide','Wide')}{t('hifz','Hifz')}{t('focus','Focus')}
    <select aria-label="Line spacing" value={pf.gap} onChange={e=>pref({gap:+e.target.value})}><option value={2}>Compact lines</option><option value={2.35}>Normal lines</option><option value={2.8}>Open lines</option></select>
    {TR&&<select aria-label="Translation size" value={pf.trs} onChange={e=>pref({trs:+e.target.value})}>{[.9,1,1.15,1.3].map(x=><option key={x} value={x}>Translation {Math.round(x*100)}%</option>)}</select>}
    {pf.hifz&&<p className="mute w-full">Arabic is blurred. Tap an ayah to reveal it.</p>}{TR&&<select aria-label="Translation language" value={pf.lang} onChange={e=>pref({lang:e.target.value})}><option value="both">Urdu and English</option><option value="ur">Urdu</option><option value="en">English</option></select>}
